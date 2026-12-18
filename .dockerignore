@@ -1,0 +1,9 @@
+.git
+.env
+*.db
+*.log
+__pycache__/
+.DS_Store
+test_local.py
+README.md
+shots/

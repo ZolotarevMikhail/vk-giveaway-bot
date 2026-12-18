@@ -1,0 +1,30 @@
+# Автодеплой на собственный VPS: каждый пуш в main пересобирает и
+# перезапускает контейнер на сервере. Секреты — в настройках репо:
+# VPS_SSH_KEY (приватный ключ деплоя), VPS_SSH_HOST, VPS_SSH_USER.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-vps
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: SSH-деплой на VPS
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+          VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+            "$VPS_SSH_USER@$VPS_SSH_HOST" \
+            'cd /opt/vk-giveaway-bot && git pull --ff-only \
+             && docker compose up -d --build'

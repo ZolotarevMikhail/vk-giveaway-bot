@@ -1,0 +1,13 @@
+# vk-giveaway-bot: запуск на сервере — docker compose up -d --build
+# Секреты — в .env рядом с этим файлом (в git не коммитится).
+services:
+  giveaway-bot:
+    build: .
+    container_name: giveaway-bot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # База в томе ./data — участники переживают пересборку
+      GIVEAWAY_DB: /app/data/giveaway.db
+    volumes:
+      - ./data:/app/data
