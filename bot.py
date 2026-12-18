@@ -14,7 +14,7 @@ from vk_api_client import VkApiClient
 logger = logging.getLogger(__name__)
 
 # Префикс ссылки на сообщество — срезается из аргументов админ-команд
-VK_URL_PREFIX = "https://vk.com/"
+VK_URL_PREFIXES = ("https://vk.com/", "vk.com/")
 
 WELCOME = (
     "🎁 Привет! Хочешь участвовать в розыгрыше?\n"
@@ -71,10 +71,19 @@ def _part_keyboard() -> dict:
 def _clean_group_name(arg: str) -> str:
     """Короткое имя сообщества: срезает ссылку ВК и слэши, в нижний регистр.
 
-    Нюанс исходного кода: lstrip() убирает по одному символу из набора,
-    а не подстроку целиком — поведение сохранено как есть.
+    Срез делается по подстроке, а не lstrip()-ом по набору символов:
+    набором «https://vk.com/» lstrip съедал и первые буквы имени —
+    «msk-events» превращался в «-events», и проверка подписки смотрела
+    не в то сообщество.
     """
-    return arg.lstrip(VK_URL_PREFIX).strip("/").lower()
+    name = (arg or "").strip()
+    changed = True
+    while changed:
+        for prefix in VK_URL_PREFIXES:
+            if name.lower().startswith(prefix):
+                name = name[len(prefix):]
+        changed = any(name.lower().startswith(p) for p in VK_URL_PREFIXES)
+    return name.strip("/").lower()
 
 
 class GiveawayBot:
