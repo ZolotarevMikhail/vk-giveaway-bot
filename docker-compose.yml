@@ -1,8 +1,10 @@
-# vk-giveaway-bot: запуск на сервере — docker compose up -d --build
+# vk-giveaway-bot: запуск на сервере — docker compose pull && docker compose up -d
+# Образ приходит из GHCR (ghcr.io/zolotarevmikhail/vk-giveaway-bot:latest),
+# собирает его GitHub Actions при пуше в main — сервер сборку не делает.
 # Секреты — в .env рядом с этим файлом (в git не коммитится).
 services:
   giveaway-bot:
-    build: .
+    image: ghcr.io/zolotarevmikhail/vk-giveaway-bot:latest
     container_name: giveaway-bot
     restart: unless-stopped
     env_file: .env
